@@ -82,7 +82,10 @@
   #goalfx.on { display:block; animation:gshrink 1.6s cubic-bezier(.4,0,.2,1) forwards; }
   /* pass 25: full size for ~1.15 s, then it shrinks (0.42) and rises into the scorebug's row (top ~10% of the frame) so the wide shot
      after a goal keeps players' heads (the keeper on the line) clear; the scorer line fades with the shrink (the replay lower third has it) */
-  @keyframes gshrink { 0%, 72% { transform:none; } 100% { transform:translateY(calc(-9vh - 60px)) scale(.42); } }
+  /* pass 26: where it ends up is measured per frame size in hud.js goal() (--gy / --gs): fully inside the picture, under the letterbox
+     bar, in the scorebug's row when there is room beside it, else under the scorebug (it used to end 12 px from the top of the page,
+     half inside the letterbox bar, and was cut off on some frame sizes) */
+  @keyframes gshrink { 0%, 72% { transform:none; } 100% { transform:translateY(var(--gy, calc(-9vh - 60px))) scale(var(--gs, .42)); } }
   #goalfx .slab { position:absolute; left:-10%; right:-10%; top:22px; height:104px; background:linear-gradient(90deg, transparent, var(--gc,#2f66e0) 18%, var(--gc,#2f66e0) 82%, transparent); transform:skewY(-2deg) scaleX(0); animation:slab var(--gd,3.6s) cubic-bezier(.2,.9,.2,1) forwards; opacity:.92; }
   #goalfx .slab::after { content:''; position:absolute; left:0; right:0; bottom:-6px; height:6px; background:var(--accent); }
   #goalfx .word { position:absolute; left:0; right:0; top:0; text-align:center; font:italic 900 128px/150px var(--cond); letter-spacing:.06em; color:#fff; text-shadow:0 8px 30px rgba(0,0,0,.6), 0 0 2px #000; animation:word var(--gd,3.6s) cubic-bezier(.2,1.3,.3,1) forwards; }
@@ -182,7 +185,7 @@
   .scoreline .tn { font-size:30px; text-transform:uppercase; }
   @media (max-width:760px) { .keys { grid-template-columns:1fr; } #goalfx .word { font-size:84px; } }
 </style>
-  <script type="module" crossorigin src="/football/assets/index-CsmG74ik.js"></script>
+  <script type="module" crossorigin src="/football/assets/index-CV8PpRRL.js"></script>
   <link rel="stylesheet" crossorigin href="/football/assets/index-CrOv_avy.css">
 <style>#b-arena,#b-human{display:none!important}</style><meta name="description" content="FIFABench — browser football vs the CPU"></head>
 <body>
