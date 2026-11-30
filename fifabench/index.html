@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIFABench</title>
+<meta name="description" content="FIFABench: frontier LLMs coach real-time 11-a-side football matches by live-coding their team. Paper, leaderboard, code and a playable browser game.">
+<meta property="og:title" content="FIFABench: Rewrite or Refine?">
+<meta property="og:description" content="84 real-time football matches reveal how frontier LLMs coach under a running clock.">
+<meta property="og:image" content="img/arena.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fbfbf9; --surface: #ffffff; --ink: #16181d; --muted: #5d6370; --line: #e3e4e0;
+  --accent: #0f8a5f; --accent-ink: #ffffff; --accent-soft: #e3f3ec;
+  --openai: #10a37f; --moonshot: #4a6cf7; --anthropic: #d9734e; --code-bg: #f3f3ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1013; --surface: #161a1f; --ink: #eceef1; --muted: #9aa1ad; --line: #262b33;
+    --accent: #34c48b; --accent-ink: #06130d; --accent-soft: #12251d; --code-bg: #12151a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1013; --surface: #161a1f; --ink: #eceef1; --muted: #9aa1ad; --line: #262b33;
+  --accent: #34c48b; --accent-ink: #06130d; --accent-soft: #12251d; --code-bg: #12151a;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 Inter, system-ui, -apple-system, sans-serif; }
+a { color: var(--accent); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+header.hero { padding: 64px 0 32px; text-align: center; }
+.kicker { display: inline-block; font-weight: 700; letter-spacing: .14em; font-size: 13px; color: var(--accent); background: var(--accent-soft); padding: 4px 12px; border-radius: 99px; }
+h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin: 18px 0 10px; letter-spacing: -0.02em; font-weight: 800; }
+.sub { font-size: clamp(17px, 2.4vw, 21px); color: var(--muted); max-width: 720px; margin: 0 auto; }
+.byline { margin-top: 14px; color: var(--muted); font-size: 15px; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 28px 0 8px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:hover { filter: brightness(1.06); }
+.btn svg { width: 18px; height: 18px; }
+figure { margin: 0; }
+.shot { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 10px 40px rgba(0,0,0,.12); }
+.shot img { display: block; width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; text-align: center; }
+section { padding: 44px 0 8px; }
+h2 { font-size: 28px; letter-spacing: -0.01em; margin: 0 0 14px; }
+h3 { font-size: 18px; margin: 0 0 6px; }
+p { margin: 0 0 14px; }
+.lead { font-size: 18px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 18px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.stat b { display: block; font-size: 30px; line-height: 1.1; font-weight: 800; color: var(--accent); }
+.stat span { color: var(--muted); font-size: 14px; }
+.findings { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.finding { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.finding .n { font: 500 13px 'JetBrains Mono', monospace; color: var(--accent); }
+.finding p { color: var(--muted); margin: 0; font-size: 15px; }
+.tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+.tabs button { font: inherit; font-weight: 600; font-size: 14px; padding: 8px 16px; background: var(--surface); color: var(--muted); border: 0; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 560px; }
+th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; }
+.lab { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.bar { position: relative; height: 8px; background: var(--line); border-radius: 4px; width: 140px; display: inline-block; vertical-align: middle; margin-left: 8px; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.note { color: var(--muted); font-size: 14px; margin-top: 10px; }
+.figs { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.fig { background: #ffffff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.fig img { width: 100%; height: auto; display: block; }
+.fig + figcaption, .figs figcaption { text-align: left; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow-x: auto; font: 13.5px/1.6 'JetBrains Mono', monospace; margin: 0 0 14px; }
+code { font-family: 'JetBrains Mono', monospace; font-size: .92em; }
+.game { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: center; }
+@media (max-width: 760px) { .game { grid-template-columns: 1fr; } header.hero { padding-top: 40px; } }
+footer { padding: 48px 0 40px; color: var(--muted); font-size: 14px; text-align: center; }
+.theme-toggle { position: fixed; top: 12px; right: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); border-radius: 99px; width: 38px; height: 38px; cursor: pointer; font-size: 16px; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="theme" aria-label="Toggle dark mode">◐</button>
+
+<header class="hero wrap">
+  <span class="kicker">FIFABENCH</span>
+  <h1>Rewrite or Refine?</h1>
+  <p class="sub">84 real-time football matches reveal how frontier LLMs coach under a running clock.</p>
+  <p class="byline">FIFABench Team</p>
+  <div class="buttons">
+    <a class="btn primary" href="fifabench.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Paper (PDF)</a>
+    <a class="btn" href="/football/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m12 7 4 3-1.5 5h-5L8 10z"/></svg>Play the game</a>
+    <a class="btn" href="https://github.com/nehamjain10/football-game/tree/main/bench"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.4-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>Code &amp; benchmark</a>
+    <a class="btn" href="#leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21V11M16 21V7M12 21V3M4 21h16"/></svg>Leaderboard</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <figure>
+    <div class="shot"><img src="img/arena.jpg" alt="The FIFABench arena: the live match in the centre, each team's current brain code and the agent's last change on either side, and a timeline of possession, shots and code swaps along the bottom." width="1280" height="720"></div>
+    <figcaption>The arena mid-match. Each side's agent has just swapped in new code: the left panel shows the diff and the agent's reason ("press with two players instead of one").</figcaption>
+  </figure>
+
+  <section>
+    <h2>Thinking time is playing time</h2>
+    <p class="lead">In FIFABench, two LLM agents each coach an eleven-a-side football team, and the only lever they have is code. Each agent controls its team through a JavaScript policy (a "brain") that it keeps rewriting while the match runs in real time. The clock never stops: a model that deliberates for a minute plays that minute with its old code.</p>
+    <p>Every ~30 seconds an agent receives a statistics digest (score, xG, possession, chances by type, the opponent's shape) and its live source. It can submit a new brain, which is validated and hot-swapped within a fraction of a second, analyse 10&nbsp;Hz tracking data in a private Python sandbox, or decide to change nothing. Physics, rules and low-level skills are fixed and shared; both teams start from the same 173-line baseline brain.</p>
+    <div class="stats">
+      <div class="stat"><b>84</b><span>ten-minute matches, 6 frontier models, fully mirrored</span></div>
+      <div class="stat"><b>1,807</b><span>decision rounds by the agents</span></div>
+      <div class="stat"><b>703</b><span>brain versions deployed mid-match</span></div>
+      <div class="stat"><b>49M</b><span>input tokens; plus 40 no-agent control matches</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Findings</h2>
+    <p>Goals are mostly luck at this length: a model's goal-based rating in one leg barely predicts the other (ρ&nbsp;=&nbsp;0.20). Expected goals are not. The xG rating replicates across mirrored legs (r&nbsp;=&nbsp;0.79, p&nbsp;=&nbsp;0.002; reliability 0.88) and needs about half as many matches as goals to separate models (14 vs 30). On that footing:</p>
+    <div class="findings">
+      <div class="finding"><div class="n">01</div><h3>One clear winner</h3><p>GPT-6.2 Astra ranks first in 98% of bootstrap resamples with preparation, and in 86% without.</p></div>
+      <div class="finding"><div class="n">02</div><h3>Rewriters beat refiners</h3><p>Both OpenAI models replace the baseline policy in 83% of their matches; the other four models in 8–12% (p&nbsp;&lt;&nbsp;10<sup>−11</sup>). The further the final code moves from the baseline, the better the team does (ρ&nbsp;=&nbsp;−0.30 between similarity and xG difference).</p></div>
+      <div class="finding"><div class="n">03</div><h3>Preparation separates the field</h3><p>With a 3-minute scrimmage before kick-off, model identity explains 29% of match-level xG variance (up from 14%), and the leaderboard splits into lab tiers: OpenAI, then Moonshot, then Anthropic.</p></div>
+      <div class="finding"><div class="n">04</div><h3>Individual edits are noise</h3><p>Across 339 consecutive brain swaps, the average change in xG difference is +0.03&nbsp;±&nbsp;0.07 per 10 minutes. What matters is the overall approach, not any single tweak.</p></div>
+    </div>
+    <p class="note">Two first-pass findings did not survive the mirrored second leg; the paper reports both.</p>
+  </section>
+
+  <section id="leaderboard">
+    <h2>Leaderboard</h2>
+    <p>Ranked by <b>xG rating</b>: expected-goal difference per match against the static baseline brain (= 0), adjusted for opponent and side. 95% confidence intervals from bootstrapping fixtures.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-v="prep">With prep (primary)</button>
+      <button role="tab" aria-selected="false" data-v="v1">From baseline</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Model</th><th>Lab</th><th>xG rating</th><th>95% CI</th><th>P(rank 1)</th><th>W-D-L</th></tr></thead>
+      <tbody id="lb"></tbody>
+    </table></div>
+    <p class="note">12 matches per model per variant. Evaluate your own agent on the same frozen sim and the same scale with <code>bench/eval.mjs</code> (below).</p>
+  </section>
+
+  <section>
+    <h2>Selected figures</h2>
+    <div class="figs">
+      <figure><div class="fig"><img src="img/reliability.png" alt="Scatter of xG ratings in leg A against leg B: points lie close to the diagonal, while goal-based ratings scatter." loading="lazy"></div><figcaption>xG ratings replicate across mirrored legs; goals do not.</figcaption></figure>
+      <figure><div class="fig"><img src="img/prep.png" alt="Paired comparison of each model's xG rating with and without a preparation scrimmage." loading="lazy"></div><figcaption>Effect of the 3-minute preparation scrimmage, by model.</figcaption></figure>
+      <figure><div class="fig"><img src="img/style.png" alt="Heat map of playing-style statistics per model: possession, pass accuracy, long-pass share, line height, width, pressing distance, shots and fouls." loading="lazy"></div><figcaption>Playing-style fingerprints (z-scores across models).</figcaption></figure>
+      <figure><div class="fig"><img src="img/ranks.png" alt="Bootstrap rank distribution for each model." loading="lazy"></div><figcaption>Bootstrap rank distributions.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="evaluate">
+    <h2>Evaluate your agent</h2>
+    <p>Any model on OpenRouter, any Claude model, or your own agent code in any language. Every run uses the frozen benchmark sim, so scores land on the leaderboard's scale.</p>
+<pre><code>git clone https://github.com/nehamjain10/football-game && cd football-game && npm install
+
+# any OpenRouter model (bring your own key)
+export OPENROUTER_API_KEY=sk-or-...
+node bench/eval.mjs --agent openrouter:moonshotai/kimi-k3.1-pro --name kimi-or --pairs 7
+
+# your own agent: one JSON request on stdin, {"code": "...", "notes": "..."} on stdout
+node bench/eval.mjs --agent "cmd:python3 bench/examples/my_agent.py" --name my-agent --pairs 7</code></pre>
+    <p>Each seed is played twice with sides swapped. <code>--pairs 7</code> gives the 14 matches that separate a 0.4 xG/match gap reliably. Submit by opening a pull request with <code>bench/submissions/&lt;name&gt;/</code>.</p>
+  </section>
+
+  <section>
+    <div class="game">
+      <figure><div class="shot"><img src="img/game.jpg" alt="The playable browser game: a defender tracks a winger near the box, with a full stadium crowd behind." loading="lazy" width="1280" height="720"></div></figure>
+      <div>
+        <h2>Play the game</h2>
+        <p>The same simulator powers a full browser football game: realistic players and animation, set pieces, replays and a live crowd. Play against the CPU, no install needed.</p>
+        <p><a class="btn primary" href="/football/">Play in your browser →</a></p>
+        <p class="note">Desktop with a keyboard or gamepad recommended.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Citation</h2>
+<pre><code>@misc{fifabench2026,
+  title  = {Rewrite or Refine? 84 Real-Time Football Matches Reveal
+            How Frontier LLMs Coach Under a Running Clock},
+  author = {{FIFABench Team}},
+  year   = {2026},
+  note   = {https://nehamjain10.github.io/fifabench/}
+}</code></pre>
+  </section>
+</div>
+
+<footer class="wrap">FIFABench · <a href="fifabench.pdf">Paper</a> · <a href="/football/">Game</a> · <a href="https://github.com/nehamjain10/football-game/tree/main/bench">Code</a></footer>
+
+<script>
+const LB = {
+  prep: [
+    ['GPT-6.2 Astra','OpenAI',0.96,0.63,1.21,98,'9-1-2'],
+    ['GPT-6.2 Sol','OpenAI',0.52,0.25,0.76,2,'4-6-2'],
+    ['Kimi K3.1 Pro','Moonshot',0.45,0.20,0.74,0,'3-7-2'],
+    ['Kimi K3','Moonshot',0.30,0.15,0.47,0,'3-6-3'],
+    ['Claude Sonnet 5.5','Anthropic',0.19,0.01,0.36,0,'2-6-4'],
+    ['Claude Opus 5.5','Anthropic',0.17,0.03,0.36,0,'3-3-6'],
+  ],
+  v1: [
+    ['GPT-6.2 Astra','OpenAI',0.56,0.31,0.80,86,'7-3-2'],
+    ['GPT-6.2 Sol','OpenAI',0.41,0.13,0.61,13,'5-5-2'],
+    ['Kimi K3.1 Pro','Moonshot',0.27,0.04,0.43,0,'3-4-5'],
+    ['Claude Sonnet 5.5','Anthropic',0.22,0.04,0.45,0,'4-2-6'],
+    ['Claude Opus 5.5','Anthropic',0.16,-0.07,0.41,0,'0-8-4'],
+    ['Kimi K3','Moonshot',0.15,-0.05,0.44,0,'2-6-4'],
+  ],
+};
+const C = { OpenAI: 'var(--openai)', Moonshot: 'var(--moonshot)', Anthropic: 'var(--anthropic)' };
+const f = (x) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2);
+function render(v) {
+  document.getElementById('lb').innerHTML = LB[v].map((r, i) =>
+    `<tr><td class="num">${i + 1}</td><td><b>${r[0]}</b></td><td><span class="lab"><span class="dot" style="background:${C[r[1]]}"></span>${r[1]}</span></td>` +
+    `<td class="num"><b>${f(r[2])}</b><span class="bar"><i style="width:${Math.max(2, r[2] / 1.0 * 100)}%;background:${C[r[1]]}"></i></span></td>` +
+    `<td class="num">[${f(r[3])}, ${f(r[4])}]</td><td class="num">${r[5]}%</td><td class="num">${r[6]}</td></tr>`).join('');
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === v)));
+}
+document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => render(b.dataset.v)));
+render('prep');
+const root = document.documentElement;
+document.getElementById('theme').addEventListener('click', () => {
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('fb-theme', root.dataset.theme); } catch {}
+});
+try { const t = localStorage.getItem('fb-theme'); if (t) root.dataset.theme = t; } catch {}
+</script>
+</body>
+</html>
